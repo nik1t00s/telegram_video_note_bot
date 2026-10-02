@@ -12,7 +12,7 @@ from aiogram.filters import CommandStart
 from aiogram.types import FSInputFile, Message
 
 from config import BOT_TOKEN
-from video_processor import VideoProcessingError, cleanup_files, convert_to_video_note
+from video_processor import get_video_duration, VideoProcessingError, cleanup_files, convert_to_video_note
 
 
 logging.basicConfig(
@@ -94,7 +94,7 @@ async def media_handler(message: Message, bot: Bot) -> None:
             await message.answer_video_note(
                 video_note=FSInputFile(output_path),
                 length=640,
-                duration=60,
+                duration=min(60, max(1, round(await asyncio.to_thread(get_video_duration, output_path)))),
             )
             await status_message.delete()
         except TelegramBadRequest as exc:

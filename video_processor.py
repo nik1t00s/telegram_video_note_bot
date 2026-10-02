@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import shutil
 import subprocess
 from pathlib import Path
@@ -65,7 +66,7 @@ def get_video_duration(path: Path) -> float:
         logger.error("Не удалось прочитать длительность ffprobe: %s", result.stdout)
         raise VideoProcessingError("Не удалось определить длительность видео.") from exc
 
-    if duration <= 0:
+    if not math.isfinite(duration) or duration <= 0:
         raise VideoProcessingError("Видео имеет некорректную длительность.")
 
     return duration
@@ -103,6 +104,9 @@ def convert_to_video_note(
     size: int = 640,
     crf: int = 20,
 ) -> None:
+    if max_duration <= 0 or size <= 0 or size % 2 or not 0 <= crf <= 51:
+        raise VideoProcessingError("Нужны положительная длительность, чётный размер и CRF от 0 до 51.")
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     _ensure_tool_available("ffmpeg")
     duration = get_video_duration(input_path)
     input_has_audio = has_audio_stream(input_path)
