@@ -23,3 +23,13 @@ Thumbs.db
 *.pyc.*
 .pytest_cache/
 .ruff_cache/
+
+.build-env/
+node_modules/
+renderer/
+build/
+dist/
+tools/
+test-results/
+playwright-report/
+*.lnk

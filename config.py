@@ -1,16 +1,10 @@
-from __future__ import annotations
-
+"""Secrets are read only on explicit CLI start, never on module import."""
 import os
+from pathlib import Path
+from dotenv import dotenv_values
 
-from dotenv import load_dotenv
-
-
-load_dotenv()
-
-BOT_TOKEN = os.getenv("BOT_TOKEN")
-
-if not BOT_TOKEN:
-    raise RuntimeError(
-        "Не найден BOT_TOKEN. Создайте файл .env рядом с bot.py и добавьте строку "
-        "BOT_TOKEN=ваш_токен_бота"
-    )
+def load_token():
+    value=os.getenv('BOT_TOKEN')
+    if not value:value=dotenv_values(Path(__file__).resolve().parent/'.env').get('BOT_TOKEN')
+    if not value:raise ValueError('Укажите BOT_TOKEN или настройте токен в панели приложения.')
+    return value
